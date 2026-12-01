@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vista previa AO3 — dollz</title>
+<!--
+  VISTA PREVIA LOCAL (esto NO va a AO3).
+  Imita la página de un fic: misma estructura (#workskin > .userstuff)
+  y estilos básicos parecidos a los de AO3, carga workskin.css y
+  el chapter.html. Abrila con un servidor local, por ejemplo:
+     python3 -m http.server   →   http://localhost:8000/vista-previa.html
+  El botón "simular AO3" aplica la misma regla que usa AO3 al guardar:
+  envuelve en <p> los spans/textos sueltos dentro de <div>.
+-->
+<link rel="stylesheet" href="workskin.css">
+<style>
+  /* parecido a la hoja de estilos por defecto de AO3 */
+  body { margin: 0; background: #fff; color: #2a2a2a; font: 100%/1.125 "Lucida Grande", "Lucida Sans Unicode", Verdana, Helvetica, sans-serif; }
+  .barra-ao3 { background: #990000; color: #fff; padding: .6em 1em; font-weight: bold; }
+  .herramientas-prev { display: flex; gap: .5em; align-items: center; padding: .6em 1em; background: #eee; font-size: 14px; flex-wrap: wrap; }
+  #main { max-width: 52em; margin: 0 auto; padding: 1em 1.5em 4em; }
+  .userstuff { font-family: Georgia, serif; font-size: 1.15em; line-height: 1.5; }
+  .userstuff p { margin: 1.286em auto; }
+  .userstuff h2 { font-size: 1.5em; }
+  body.movil #main { max-width: 360px; padding: 1em .5em; }
+</style>
+</head>
+<body>
+<div class="barra-ao3">Archive of Our Own (vista previa)</div>
+<div class="herramientas-prev">
+  <button id="btnAo3">simular AO3 (envolver en &lt;p&gt;)</button>
+  <button id="btnMovil">ancho de celular</button>
+  <button id="btnSinSkin">ocultar estilos del autor</button>
+</div>
+<div id="main">
+  <div id="workskin">
+    <div class="userstuff" id="contenido">cargando chapter.html…</div>
+  </div>
+</div>
+<script>
+// Carga el capítulo para que veas exactamente el HTML que vas a pegar.
+fetch('chapter.html').then(r => r.text()).then(html => {
+  // En la vista previa usamos la música local; en AO3 va tu link https://
+  // el iframe de SoundCloud necesita internet y tu link: en la vista previa lo cambiamos por la cajita de música local
+  document.getElementById('contenido').innerHTML = html;
+  // "↺ new doll" recarga con #dolly: como el capítulo se carga después, bajamos a mano
+  if (location.hash) { const a = document.getElementsByName(location.hash.slice(1))[0]; if (a) a.scrollIntoView(); }
+});
+
+// Imitación simple de ParagraphMaker de AO3: dentro de cada <div> (pero no
+// dentro de <summary>), los textos y etiquetas "en línea" seguidos quedan
+// envueltos en un <p>.
+const EN_LINEA = ['A','ABBR','B','BIG','BR','CITE','CODE','DEL','EM','I','IMG','INS','KBD','Q','S','SMALL','SPAN','STRIKE','STRONG','SUB','SUP','TT','U','VAR'];
+function simularAo3(raiz) {
+  raiz.querySelectorAll('div').forEach(div => {
+    if (div.closest('summary') || div.closest('p')) return;
+    let grupo = [];
+    const cerrar = () => {
+      if (grupo.some(n => n.nodeType === 1 || n.textContent.trim())) {
+        const p = document.createElement('p');
+        grupo[0].before(p); grupo.forEach(n => p.append(n));
+      }
+      grupo = [];
+    };
+    [...div.childNodes].forEach(n => {
+      const enLinea = n.nodeType === 3 || (n.nodeType === 1 && EN_LINEA.includes(n.tagName));
+      if (n.nodeType === 3 && !n.textContent.trim()) { n.remove(); return; }
+      enLinea ? grupo.push(n) : cerrar();
+    });
+    cerrar();
+  });
+}
+btnAo3.onclick = () => { simularAo3(document.getElementById('contenido')); btnAo3.textContent = '✓ simulado'; btnAo3.disabled = true; };
+btnMovil.onclick = () => document.body.classList.toggle('movil');
+btnSinSkin.onclick = () => { const l = document.querySelector('link[rel=stylesheet]'); l.disabled = !l.disabled; };
+</script>
+</body>
+</html>

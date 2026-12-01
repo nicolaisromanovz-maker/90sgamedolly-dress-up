@@ -1,0 +1,233 @@
+/* =====================================================================
+   DOLLZ WORK SKIN — estilo "dress up game" 90s/2000s para AO3
+   ---------------------------------------------------------------------
+   REGLAS DE AO3 que respeta este archivo (verificadas en su código):
+   · todo selector empieza con #workskin (AO3 lo agrega solo igual)
+   · sin variables (--x / var()), sin calc(), sin position: fixed
+   · sin animation/@keyframes, clip-path, mix-blend-mode, gap
+   · sí: transition, transform, filter, box-shadow, gradientes, :hover,
+     details[open], :has(), ::before/::after con texto entre comillas
+   · AO3 BORRA LOS COMENTARIOS al guardar: guardá esta copia aparte.
+   ===================================================================== */
+
+/* ---------- 0. Defensa contra el "auto-formato" de AO3 --------------
+   AO3 mete <p> alrededor de spans/texto sueltos dentro de <div> y
+   cambia saltos de línea por <br>. Dentro de los componentes del juego
+   los neutralizamos para que no rompan el diseño. */
+#workskin .ventana p, #workskin .dialogo p, #workskin .item-get p,
+#workskin .guardado p, #workskin .stats p, #workskin .eleccion p {
+  margin: 0;
+  padding: 0;
+}
+#workskin .vestidor br, #workskin .ventana .menu br, #workskin .stats br, #workskin .ventana .estado br { display: none; }
+
+/* ---------- 1. Paleta (sin variables: buscá y reemplazá el color) ---
+   rosa fuerte   #ff6fa6     rosa claro   #ffd6e8     rosa título  #ff9cc4
+   lila          #e6dcfa     lila borde   #cdbdf0     lila oscuro  #b8a1e6
+   tinta         #6b3a55     cara ventana #fff2f8     sombra       #e3b0c6  */
+
+/* ---------- 2. Tipografías "de época" (solo nombres, sin @font-face) */
+#workskin .ventana, #workskin .dialogo, #workskin .item-get, #workskin .guardado,
+#workskin .stats, #workskin .eleccion {
+  font-family: Tahoma, Verdana, "Segoe UI", sans-serif;
+  color: #6b3a55;
+  line-height: 1.4;
+}
+#workskin .pixelado { font-family: "MS PGothic", Osaka, "Courier New", monospace; letter-spacing: 1px; }
+
+/* =====================================================================
+   3. VENTANA estilo Paint / Windows 98, en pastel
+   ===================================================================== */
+#workskin .ventana {
+  max-width: 352px;
+  margin: 1.5em auto;
+  border: 3px solid #f1a9c8;
+  border-radius: 10px 10px 4px 4px;
+  background-color: #fff2f8;
+  box-shadow: 0 8px 20px rgba(150, 60, 110, .25), inset 0 0 0 1px #ffffff;
+  overflow: hidden;
+  font-size: 13px;
+}
+/* barra de título con brillo: degradé blanco que corta de golpe al 50% */
+#workskin .ventana .titulo {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 4px 0 8px;
+  background-image: linear-gradient(rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, .2) 49%, rgba(255, 255, 255, 0) 50%),
+                    linear-gradient(to right, #ffc2da, #ff9cc4);
+  font-weight: bold;
+  color: #6b3a55;
+  white-space: nowrap;
+  overflow: hidden;
+}
+#workskin .ventana .titulo .nombre { flex-grow: 1; }
+#workskin .ventana .boton {
+  display: block;
+  width: 20px;
+  height: 18px;
+  margin-left: 3px;
+  border: 1px solid #ffffff;
+  border-radius: 4px;
+  background-image: linear-gradient(#fff4f9, #f7cfe0);
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+}
+#workskin .ventana .boton.cerrar { width: 28px; color: #ffffff; background-image: linear-gradient(#ff8f8f, #e5405a); }
+#workskin .ventana .menu {
+  padding: 3px 8px;
+  border-bottom: 1px solid #e3b0c6;
+  font-size: 12px;
+  word-spacing: 10px;
+}
+#workskin .ventana .estado {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 4px;
+  font-size: 11px;
+}
+#workskin .ventana .estado div {
+  padding: 1px 6px;
+  box-shadow: inset 1px 1px 0 #e3b0c6, inset -1px -1px 0 #ffffff;
+}
+/* paleta de colores decorativa: 14 cuadraditos */
+#workskin .ventana .paleta { display: flex; flex-wrap: wrap; padding: 4px 8px 2px; }
+#workskin .ventana .paleta div {
+  display: block; width: 18px; height: 12px; margin: 0 3px 3px 0;
+  box-shadow: inset 1px 1px 0 #e3b0c6, inset -1px -1px 0 #ffffff;
+}
+#workskin .c1 { background-color: #7e1630; } #workskin .c2 { background-color: #b0204a; }
+#workskin .c3 { background-color: #e05a88; } #workskin .c4 { background-color: #ff9bbd; }
+#workskin .c5 { background-color: #ffd6e8; } #workskin .c6 { background-color: #ffffff; }
+#workskin .c7 { background-color: #e6dcfa; } #workskin .c8 { background-color: #b8a1e6; }
+#workskin .c9 { background-color: #8a5232; } #workskin .c10 { background-color: #d1a27f; }
+#workskin .c11 { background-color: #f6e6d2; } #workskin .c12 { background-color: #f3c75f; }
+#workskin .c13 { background-color: #c8e6d0; } #workskin .c14 { background-color: #cfe3ff; }
+
+/* (sección 4, el vestidor, la escribe herramientas/construir.py) */
+
+/* =====================================================================
+   5. CAJA DE DIÁLOGO de videojuego (para el texto de la historia)
+   ===================================================================== */
+#workskin .dialogo {
+  position: relative;
+  max-width: 520px;
+  margin: 1.2em auto;
+  padding: 12px 14px 14px 86px;
+  min-height: 64px;
+  border: 3px solid #ffffff;
+  border-radius: 12px;
+  background-image: linear-gradient(rgba(255, 214, 232, .97), rgba(230, 220, 250, .97));
+  box-shadow: 0 0 0 3px #f1a9c8, 0 6px 14px rgba(150, 60, 110, .2);
+}
+#workskin .dialogo .quien {
+  position: absolute;
+  top: -14px;
+  left: 82px;
+  padding: 1px 10px;
+  border: 2px solid #ffffff;
+  border-radius: 8px;
+  background-color: #ff6fa6;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: bold;
+}
+#workskin .dialogo .marco {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 64px;
+  height: 64px;
+  border: 2px solid #ffffff;
+  border-radius: 8px;
+  background-color: #fff2f8;
+  box-shadow: 0 0 0 2px #cdbdf0;
+  overflow: hidden;
+}
+#workskin .dialogo p + p { margin-top: .6em; }
+#workskin .dialogo .sigue { position: absolute; right: 10px; bottom: 4px; color: #ff6fa6; font-size: 11px; }
+
+/* =====================================================================
+   6. "ITEM GET!"  y  PANTALLA DE GUARDADO
+   ===================================================================== */
+#workskin .item-get {
+  max-width: 300px;
+  margin: 1.2em auto;
+  padding: 10px 14px;
+  border: 3px double #ff6fa6;
+  border-radius: 6px;
+  background-color: #fffafc;
+  text-align: center;
+  box-shadow: 4px 4px 0 #ffd6e8;
+}
+#workskin .item-get .arriba { color: #ff6fa6; font-weight: bold; letter-spacing: 3px; }
+
+#workskin .guardado {
+  max-width: 340px;
+  margin: 1.5em auto;
+  padding: 10px 14px;
+  border: 2px solid #b8a1e6;
+  border-radius: 4px;
+  background-image: linear-gradient(135deg, #f7f1ff, #ffe3ef);
+  box-shadow: inset 0 0 0 2px #ffffff;
+  font-size: 13px;
+}
+#workskin .guardado .fila { display: flex; justify-content: space-between; }
+#workskin .guardado .ranura { color: #ff6fa6; font-weight: bold; }
+
+/* =====================================================================
+   7. BARRAS DE ESTADÍSTICAS
+   ===================================================================== */
+#workskin .stats { max-width: 300px; margin: 1.2em auto; padding: 8px 12px; border: 2px solid #cdbdf0; border-radius: 8px; background-color: #ffffff; font-size: 12px; }
+#workskin .stats .fila { display: flex; align-items: center; margin: 3px 0; }
+#workskin .stats .etiqueta { width: 80px; }
+#workskin .stats .barra { flex-grow: 1; height: 10px; border: 1px solid #cdbdf0; border-radius: 6px; background-color: #f7f1ff; overflow: hidden; }
+#workskin .stats .lleno { display: block; height: 100%; background-image: linear-gradient(to right, #ffb3cc, #ff6fa6); }
+#workskin .w20 { width: 20%; } #workskin .w40 { width: 40%; } #workskin .w60 { width: 60%; }
+#workskin .w80 { width: 80%; } #workskin .w100 { width: 100%; }
+
+/* =====================================================================
+   8. ELECCIÓN (elige-tu-camino con <details>)
+   ===================================================================== */
+#workskin .eleccion { max-width: 420px; margin: 1.5em auto; text-align: center; }
+#workskin .eleccion .pregunta { margin-bottom: 8px; font-weight: bold; }
+#workskin .eleccion details { margin: 6px 0; text-align: left; }
+#workskin .eleccion summary {
+  display: block;
+  list-style: none;
+  cursor: pointer;
+  padding: 6px 12px;
+  border: 2px solid #ffffff;
+  border-radius: 20px;
+  background-image: linear-gradient(#ffffff 0%, #ffe3ef 50%, #ffd6e8 51%, #ffc2da 100%);
+  box-shadow: 0 0 0 2px #f1a9c8;
+  text-align: center;
+  transition: transform .15s ease;
+}
+#workskin .eleccion summary::-webkit-details-marker { display: none; }
+#workskin .eleccion summary::before { content: "♡ "; color: #ff6fa6; }
+#workskin .eleccion summary:hover { transform: scale(1.03); }
+#workskin .eleccion details[open] > summary::before { content: "♥ "; }
+#workskin .eleccion .rama { margin: 8px 6px 0; padding: 8px 12px; border-left: 3px dotted #ff9cc4; }
+
+/* =====================================================================
+   9. TEXTOS Y SEPARADORES
+   ===================================================================== */
+/* título con degradé en las letras */
+#workskin .titulo-juego {
+  margin: .6em 0;
+  text-align: center;
+  font-family: "Courier New", monospace;
+  font-size: 1.6em;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: #ff6fa6;
+  background-image: linear-gradient(to right, #ff6fa6, #b88cf0, #ff6fa6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+#workskin .separador { margin: 1.5em 0; text-align: center; color: #ff9cc4; letter-spacing: 8px; }
+#workskin .sistema { font-family: "Courier New", monospace; color: #9a6a86; font-size: .9em; }
+
